@@ -12,13 +12,18 @@ These are module compatibility tests; older engines are not necessarily in the p
 Back up your root configuration's state and commit its dependency lock file. Update the module version,
 run `terraform init -upgrade` (or `tofu init -upgrade`), and review the plan before applying it.
 Child module lock files do not constrain a consuming root configuration.
-Keep caller-supplied map keys stable to retain resource addresses.
+Keep caller-supplied subaccount keys stable to retain resource addresses.
 Unknown object properties may be discarded by Terraform's object conversion; check input property names.
+
+Document changes to requirements, inputs, defaults, outputs and resource addresses.
+Release incompatible changes in a new major version. Provide `moved` blocks or migration instructions when addresses change.
 
 ## Checks
 
+CI discovers configurations and test suites from tracked files. Stage new files before checking discovery.
+
 Run `terraform init -backend=false`, `terraform validate`, and `terraform test` (or equivalent `tofu`
-commands). Initialize and validate each example and submodule separately. Tests use mock providers;
+commands). Initialize and validate both examples, `modules/snapshot/` and `tests/setup/` separately. Tests use mock providers;
 no cloud credentials are needed and no real infrastructure is created.
 Before release, check creation, a second no-change plan, updates, and teardown in a disposable Hetzner
 project. Mocks do not verify live API behavior, quotas, or capacity.
@@ -34,6 +39,7 @@ Provider configuration belongs in the consuming root configuration; IDs and othe
 are provider-managed rather than creation inputs.
 
 Regenerate README inputs/outputs with `terraform-docs -c .github/linters/.terraform-docs.yml .`.
+Repeat from the root with each submodule path in place of the final `.`.
 
 Passwords intentionally have no outputs. All configurable resource fields are exposed through typed
 inputs, including nested access settings and snapshot scheduling. Resource defaults are delegated to
