@@ -13,16 +13,53 @@ Install Terraform, OpenTofu, Bun, pre-commit, terraform-docs, and TFLint, then r
 The hooks format Terraform, regenerate root and submodule documentation, validate configurations,
 and check workflows, spelling, Markdown, and secrets. Shared configuration lives in `.github/linters/`.
 
-Run `terraform init -backend=false`, `terraform validate`, and `terraform test`
-(or the equivalent `tofu` commands). Initialize and validate examples, child modules, and test helpers too.
+CI covers Terraform 1.7.5/1.16.6 and OpenTofu 1.11.14/1.13.1.
+OpenTofu 1.8.8 crashes in its mock value composer when `snapshot_plan` is null. The
+[nested-attribute handling in OpenTofu 1.11](https://github.com/opentofu/opentofu/blob/v1.11.0/internal/configs/hcl2shim/mock_value_composer.go)
+fixes this engine limitation. Use OpenTofu >= 1.11 for this module's test suite.
+These versions test module compatibility. Providers may use a different test matrix.
+CI discovers directories from tracked files. Stage new files before checking discovery.
+
+Run `terraform init -backend=false`, `terraform validate` and `terraform test` from the root.
+Repeat with `tofu` in place of `terraform`.
+Initialize and validate both examples, `modules/snapshot/` and `tests/setup/` separately.
 Use `tests/*.tftest.hcl` for native test cases and `tests/setup/main.tf` for shared setup.
 Follow the [Terraform testing tutorial][testing_tutorial].
 Mock the `hcloud` provider so tests run without cloud credentials or live infrastructure.
 Assert observable behavior and compatibility guarantees instead of repeating implementation details.
 
-Keep the [root report](SCHEMA.md) and [snapshot report](../modules/snapshot/docs/SCHEMA.md) up to date.
-Use the Formr commands in the [upgrade guide][upgrading] to regenerate and check both reports.
-Document resource ownership and reasons for omissions in [ARCHITECTURE.md](ARCHITECTURE.md).
+### Generated documentation
+
+Regenerate the [root report](SCHEMA.md) and [snapshot report](../modules/snapshot/docs/SCHEMA.md)
+when providers or module interfaces change.
+Use the engine and provider versions recorded in each report's provenance.
+Run these commands from the repository root after initialization.
+
+```sh
+terraform-docs -c .github/linters/.terraform-docs.yml .
+terraform-docs -c .github/linters/.terraform-docs.yml modules/snapshot
+formr schema . -o docs/SCHEMA.md
+formr check . --report docs/SCHEMA.md
+formr schema modules/snapshot -o modules/snapshot/docs/SCHEMA.md
+formr check modules/snapshot --report modules/snapshot/docs/SCHEMA.md
+```
+
+Formr's default policy checks for a complete inventory and unresolved analysis. Strict interface checks and
+exception annotations are still unavailable. Review mappings and defaults yourself. A passing check cannot
+tell you whether an omission is intentional. Document ownership and omissions in [ARCHITECTURE.md](ARCHITECTURE.md).
+
+Keep provider configuration in the calling root. Let the provider assign resource IDs and other computed attributes.
+Do not add deprecated fields as new inputs.
+
+Formr currently marks the subaccount password as exported because it traces the resource collection
+through an output comprehension. The output explicitly selects fields and excludes passwords; a native
+Terraform test checks this exclusion. Treat that report entry as a conservative dependency trace.
+
+## Live acceptance
+
+Before a production release, create a Storage Box with subaccounts and a snapshot in a disposable Hetzner project.
+Confirm a second plan shows no changes, test updates and then remove the resources.
+Mocks cannot verify live API behavior, quotas or capacity.
 
 ## Documentation style
 
@@ -55,6 +92,10 @@ Manual Release runs may omit the SHA to release the selected branch head; use a 
 semantic-release uses `.releaserc` and conventional commits to publish release notes, tags,
 and the changelog. Configure repository rules to allow its authorized release writes.
 The selected branch must contain a version tag. Include tests for changes to module behavior.
+
+Document changes to engine and provider requirements, inputs, defaults, outputs, map keys and resource
+addresses in the [upgrade guide][upgrading]. Explain replacements and provide `moved` blocks or explicit
+migration steps when addresses change. Keep resource names and keys stable where possible.
 
 ## ℹ️ Commit Message Format
 
