@@ -41,9 +41,7 @@ are provider-managed rather than creation inputs.
 Regenerate README inputs/outputs with `terraform-docs -c .github/linters/.terraform-docs.yml .`.
 Repeat from the root with each submodule path in place of the final `.`.
 
-Passwords intentionally have no outputs. All configurable resource fields are exposed through typed
-inputs, including nested access settings and snapshot scheduling. Resource defaults are delegated to
-the provider where inputs are null. Changing initial SSH keys or location replaces the box.
+Changing initial SSH keys or location replaces the box.
 The snapshot submodule has its own `docs/SCHEMA.md`; generate and check it from that submodule directory.
 
 Formr currently marks the subaccount password as exported because it traces the resource collection

@@ -42,7 +42,7 @@ Shared `labels` apply to the box and subaccounts; per-account labels override sh
 Box and subaccount access settings are independent. Omitted settings delegate to provider defaults.
 
 Passwords are sensitive inputs, but the provider still stores them in Terraform state. Protect the state
-and saved plans. Passwords are excluded from outputs. The `subaccounts` output retains sensitivity for
+and saved plans. The `subaccounts` output retains sensitivity for
 account configuration; `subaccount_ids`, `subaccount_usernames`, and `subaccount_servers` expose connection
 identifiers by map key. The main account's connection details are available as `server` and `username`.
 
@@ -59,7 +59,6 @@ Omitting both day fields schedules daily snapshots. Null disables the automatic 
 
 The optional [snapshot submodule](modules/snapshot) manages individual manual snapshots.
 See the [full example](examples/full) for both automatic scheduling and a manual snapshot.
-Manual snapshots capture a point in time and do not refresh when files change.
 
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
@@ -122,8 +121,9 @@ Manual snapshots capture a point in time and do not refresh when files change.
 ## Contributing
 
 See [CONTRIBUTING.md](docs/CONTRIBUTING.md) for local checks and contribution guidelines, and
-[UPGRADING.md](docs/UPGRADING.md) for compatibility and live acceptance checks. The generated
-[schema report](docs/SCHEMA.md) documents provider coverage and intentional omissions.
+[UPGRADING.md](docs/UPGRADING.md) for compatibility and live acceptance checks.
+The [architecture guide](docs/ARCHITECTURE.md) explains resource ownership and omissions.
+The [generated schema report](docs/SCHEMA.md) lists the provider fields.
 
 ## Authors
 
