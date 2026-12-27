@@ -6,7 +6,7 @@ mock_provider "hcloud" {
 variables {
   name     = "test-box"
   type     = "bx21"
-  password = "mock-only-primary-password"
+  password = "fake primary"
 }
 
 run "no_subaccounts_by_default" {
@@ -39,7 +39,7 @@ run "full_configuration_and_subaccounts" {
     subaccounts = {
       backups = {
         home_directory = "backups"
-        password       = "mock-only-backup-password"
+        password       = "fake backup"
         description    = "Backup writer"
         labels         = { environment = "backup" }
         access_settings = {
@@ -53,7 +53,7 @@ run "full_configuration_and_subaccounts" {
       reader = {
         name            = "audit-reader"
         home_directory  = "backups"
-        password        = "mock-only-reader-password"
+        password        = "fake reader"
         access_settings = { readonly = true }
       }
     }
